@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Chatbot</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="navbar">
+        <img src="https://img.freepik.com/free-vector/stack-colorful-books_1308-171744.jpg" class="logoo">
+        <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="#">About</a>
+            <a href="#">Login</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div id="chatbot-toggle">💬</div>
+
+        <div id="chatbot">
+            <div class="chat-header">Doctor Chatbot</div>
+
+            <div class="chat-body" id="chat-body">
+                <div class="bot-msg">Hi! How can I help you?</div>
+            </div>
+
+            <div class="chat-input">
+                <input type="text" id="user-input" placeholder="Type a message...">
+                <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+const toggleBtn = document.getElementById("chatbot-toggle");
+const chatbot = document.getElementById("chatbot");
+
+toggleBtn.onclick = () => {
+    chatbot.style.display = chatbot.style.display === "flex" ? "none" : "flex";
+};
+
+async function sendMessage() {
+    let input = document.getElementById("user-input");
+    let message = input.value;
+
+    if (message.trim() === "") return;
+
+    let chatBody = document.getElementById("chat-body");
+
+    // User message
+    let userMsg = document.createElement("div");
+    userMsg.className = "user-msg";
+    userMsg.innerText = message;
+    chatBody.appendChild(userMsg);
+
+    // Flask API call
+    let res = await fetch("/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: message })
+    });
+
+    let data = await res.json();
+
+    // Bot message
+    let botMsg = document.createElement("div");
+    botMsg.className = "bot-msg";
+    botMsg.innerText = data.reply;
+    chatBody.appendChild(botMsg);
+
+    input.value = "";
+    chatBody.scrollTop = chatBody.scrollHeight;
+}
+</script>
+
+</body>
+</html>
